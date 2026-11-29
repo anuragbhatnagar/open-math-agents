@@ -1,0 +1,27 @@
+research/erdos1052/VariableCoreLimit.lean
+  s_8aca0ae42e2619::t_4fa04e4373dfc4 115-116,119,121,123,126-127
+  s_8aca0ae42e2619::t_98e4e3e407fd6e 1-3,10-20,22-114,117-118,120,122
+  s_8aca0ae42e2619::t_53331412eabb57 4-9,322-345
+  s_8aca0ae42e2619::t_5072c74f637cae 159
+  s_8aca0ae42e2619::t_ab8e01681351bb 21,124-125,181
+  s_8aca0ae42e2619::t_9b26b03a12a7f6 208-267,269-276,279-321
+  s_8aca0ae42e2619::t_f9c9bd91f9146f 277-278
+  s_8aca0ae42e2619::t_9f0420aef21b4b 150,157-158,160-171,268
+  s_8aca0ae42e2619::t_e305cee9e3e517 128-149,151-156,172-180,182-207
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "2588ec22bec9d32529399d1eb3f1c12b14eaac86",
+  "prompts": {},
+  "sessions": {
+    "s_8aca0ae42e2619": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a225b0-43ec-7aa0-8ba4-d5ac25c36940",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Anurag Bhatnagar <1063059+anuragbhatnagar@users.noreply.github.com>"
+    }
+  }
+}
