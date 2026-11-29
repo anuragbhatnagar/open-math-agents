@@ -119,3 +119,69 @@ theorem first_paid_prime_power (p e i : ℕ) (hp : p.Prime) (odd : p≠2)
     omega
 
 end PrimePowerWindow
+
+namespace PrimePowerWindow
+open Finset
+
+/-- Carries visible up to p^r persist throughout the residue class. -/
+theorem transport_small_carries (p r a n : ℕ) (hp : p.Prime)
+    (same : a ≡ n [MOD p^r]) (small : a+a < p^(r+1)) :
+    a.centralBinom.factorization p ≤ n.centralBinom.factorization p := by
+  classical
+  let b := max (r+1) (Nat.log p (n+n)+1)
+  have h1 : Nat.log p (a+a)<r+1 := Nat.log_lt_of_lt_pow' (by omega) small
+  have h2 : Nat.log p (n+n)<b := by dsimp [b]; omega
+  simp only [Nat.centralBinom_eq_two_mul_choose,two_mul]
+  rw [Nat.factorization_choose' hp h1,Nat.factorization_choose' hp h2]
+  apply card_le_card
+  intro j hj
+  obtain ⟨hj,carry⟩ := mem_filter.mp hj
+  obtain ⟨j1,jr⟩ := mem_Ico.mp hj
+  have congr : a%p^j = n%p^j := same.of_dvd (pow_dvd_pow _ (by omega))
+  exact mem_filter.mpr ⟨mem_Ico.mpr ⟨j1,lt_of_lt_of_le jr (le_max_left ..)⟩,congr ▸ carry⟩
+
+/-- One arithmetic progression simultaneously pays any prescribed finite
+collection of odd prime powers at their chosen shifts. There may be other
+prime factors of the window that the progression does not control. -/
+theorem simultaneous_prime_powers (S : Finset ℕ) (e i : ℕ → ℕ)
+    (ok : ∀ p ∈ S, p.Prime ∧ p≠2 ∧ 0<e p ∧ 2*i p<p) :
+    let M := ∏ p ∈ S, p^(2*e p)
+    ∃ a < M, ∀ t : ℕ, ∀ p ∈ S,
+      p^(e p) ∣ a+M*t-i p ∧ p^(e p) ∣ (a+M*t).centralBinom := by
+  classical
+  let F := fun p : ℕ => p^(2*e p)
+  let M := ∏ p ∈ S, F p
+  choose seed spec using fun p (hpS : p∈S) =>
+    first_paid_prime_power p (e p) (i p) (ok p hpS).1 (ok p hpS).2.1 (ok p hpS).2.2.1
+      (ok p hpS).2.2.2
+  let A := fun p => if h:p∈S then seed p h else 0
+  have pos (p) (hp : p∈S) : F p ≠ 0 := pow_ne_zero _ (ok p hp).1.ne_zero
+  have cop : Set.Pairwise (S:Set ℕ) (fun p q => (F p).Coprime (F q)) :=
+    fun p hp q hq ne => Nat.coprime_pow_primes _ _ (ok p hp).1 (ok q hq).1 ne
+  let crt := Nat.chineseRemainderOfFinset A F S pos cop
+  refine ⟨crt.val,Nat.chineseRemainderOfFinset_lt_prod A F pos cop,?_⟩
+  intro t p hp
+  let n := crt.val+M*t
+  let P := p^(e p)
+  obtain ⟨hprime,hodd,ep,ip⟩ := ok p hp
+  obtain ⟨hI,hseed,hval,hpaid,_⟩ := spec p hp
+  have same : n ≡ seed p hp [MOD F p] := by
+    have dvdM : F p ∣ M := dvd_prod_of_mem F hp
+    have dz : M*t ≡ 0 [MOD F p] := Nat.modEq_zero_iff_dvd.mpr (dvd_mul_of_dvd_left dvdM t)
+    simpa [n,A,hp] using (crt.property p hp).add dz
+  have Pp : p ≤ P := by simpa [P] using (Nat.pow_le_pow_right hprime.pos ep : p^1≤p^e p)
+  have p3 : 3≤p := by have := hprime.two_le; omega
+  have size : seed p hp + seed p hp < p^(2*e p+1) := by
+    rw [pow_succ,show 2*e p=e p*2 by omega,pow_mul]
+    change _ < P^2*p
+    change 2*(seed p hp-i p)=P*(P+1) at hseed
+    have hlin : 2*(seed p hp-i p) + 2*i p = 2*seed p hp := by omega
+    nlinarith [Nat.mul_le_mul_left (P^2) p3]
+  have low := transport_small_carries p (2*e p) (seed p hp) n hprime same.symm size
+  have pseed : P ∣ seed p hp-i p := (hprime.pow_dvd_iff_le_factorization (by omega)).mpr hval.ge
+  have sameSmall : n ≡ seed p hp [MOD P] := same.of_dvd (pow_dvd_pow p (by omega))
+  have shift : i p ≡ seed p hp [MOD P] := (Nat.modEq_iff_dvd' hI.le).mpr pseed
+  exact ⟨(shift.trans sameSmall.symm).dvd', (hprime.pow_dvd_iff_le_factorization
+    (Nat.centralBinom_ne_zero n)).mpr (hpaid.ge.trans low)⟩
+
+end PrimePowerWindow
