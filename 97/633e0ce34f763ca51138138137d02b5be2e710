@@ -1,0 +1,19 @@
+reductions/Erdos101.erdos_101.R9.H2.R3.H2.R1.lean
+  s_4e1c33a22a0390::t_9f2c185c79dc66 110,120-121,124-196,214,216-221,268-272
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "97633e0ce34f763ca51138138137d02b5be2e710",
+  "prompts": {},
+  "sessions": {
+    "s_4e1c33a22a0390": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a225d8-5d81-7cc1-a617-68af1d90940d",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Anurag Bhatnagar <1063059+anuragbhatnagar@users.noreply.github.com>"
+    }
+  }
+}
