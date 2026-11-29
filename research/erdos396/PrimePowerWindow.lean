@@ -509,3 +509,76 @@ theorem prescribed_window_progression (S : Finset ℕ) (i e s : ℕ → ℕ)
   exact (pr.pow_dvd_iff_le_factorization (Nat.centralBinom_ne_zero _)).mpr
     (seed.trans (transport_small_carries p (r p) (w p) n pr nzr.symm bound))
 end PrimePowerWindow
+
+namespace PrimePowerWindow
+
+/-- Every positive arithmetic progression has arbitrarily late terms at
+which a new, arbitrarily large prime divides n-i but misses the central
+binomial coefficient. Thus a fixed residue class can enforce any finite
+set of local tests, yet cannot enforce the divisibility for all primes. -/
+theorem progression_has_unpaid_primes (a M i L : ℕ) (hM : 0<M) :
+    ∃ t p : ℕ, L<t ∧ L<p ∧ p.Prime ∧ i<a+M*t ∧
+      p ∣ a+M*t-i ∧ ¬ p ∣ (a+M*t).centralBinom := by
+  let c := a+M*(i+1)-i
+  have first : i<a+M*(i+1) := by
+    have large := Nat.mul_le_mul_right (i+1) hM
+    simp only [Nat.one_mul] at large
+    omega
+  have cp : 0<c := Nat.sub_pos_of_lt first
+  have eq : i+c=a+M*(i+1) := by dsimp [c]; omega
+  obtain ⟨p,hp,hbig,cong⟩ := Nat.exists_prime_gt_modEq_one (2*c+2*i+a+M*L+L+2) hM.ne'
+  have residue : M ∣ p-1 := cong.symm.dvd'
+  obtain ⟨v,hv⟩ := residue
+  have pform : p=1+M*v := by omega
+  let t := i+1+c*v
+  let n := a+M*t
+  have nf : n=i+p*c := by
+    dsimp only [n,t]
+    calc
+      a+M*(i+1+c*v) = (a+M*(i+1))+M*(c*v) := by ring
+      _ = i+p*c := by rw [← eq,pform]; ring
+  have pn : p≤n := by
+    have le := Nat.mul_le_mul_left p cp
+    simp only [Nat.mul_one] at le
+    omega
+  have late : L<t := by
+    by_contra! h
+    have le := Nat.mul_le_mul_left M h
+    dsimp [n] at pn
+    omega
+  have ni : i<n := by have := Nat.mul_pos hp.pos cp; omega
+  have delta : n-i=p*c := by omega
+  have pd : p ∣ n-i := delta ▸ dvd_mul_right p c
+  refine ⟨t,p,late,by omega,hp,ni,pd,?_⟩
+  change ¬p ∣ n.centralBinom
+  intro paid
+  have bound := prime_power_obstruction n i p 1 hp (by omega) ni (by decide)
+    (by simpa using pd) (by simpa using paid)
+  rw [pow_one,delta,pow_two,show 2*(p*c)=p*(2*c) by ring] at bound
+  have := Nat.le_of_mul_le_mul_left bound hp.pos
+  omega
+
+end PrimePowerWindow
+
+namespace PrimePowerWindow
+
+/-- Finite sets of prime tests can pass with every specified valuation
+exact while a prime beyond any prescribed bound still defeats one row. -/
+theorem finite_tests_admit_failures (S : Finset ℕ) (i e s : ℕ → ℕ)
+    (prime : ∀ p ∈ S, p.Prime) (j L : ℕ) :
+    ∃ n p : ℕ, L<n ∧ L<p ∧ p∉S ∧ p.Prime ∧ j<n ∧
+      p ∣ n-j ∧ ¬p ∣ n.centralBinom ∧
+      ∀ q ∈ S, i q<n ∧ (n-i q).factorization q=e q ∧ q^(s q) ∣ n.centralBinom := by
+  obtain ⟨a,M,mp,all⟩ := prescribed_window_progression S i e s prime
+  let B := max L (S.sup id)
+  obtain ⟨t,p,bt,bp,pr,jt,div,fail⟩ := progression_has_unpaid_primes a M j B mp
+  have lb : L≤B := le_max_left ..
+  have sb : S.sup id≤B := le_max_right ..
+  have tm := Nat.mul_le_mul_right t mp
+  simp only [Nat.one_mul] at tm
+  refine ⟨a+M*t,p,by omega,by omega,?_,pr,jt,div,fail,all t⟩
+  intro mem
+  have ps : p≤S.sup id := Finset.le_sup (f:=id) mem
+  omega
+
+end PrimePowerWindow
