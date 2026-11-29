@@ -1,0 +1,19 @@
+research/erdos396/LargePrimeCount.lean
+  s_4e1c33a22a0390::t_1fb42f5fdffb7f 1-185
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "61c1813351dbc16d3514a9c7ac51881ba88510f5",
+  "prompts": {},
+  "sessions": {
+    "s_4e1c33a22a0390": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a225d8-5d81-7cc1-a617-68af1d90940d",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Anurag Bhatnagar <1063059+anuragbhatnagar@users.noreply.github.com>"
+    }
+  }
+}

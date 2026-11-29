@@ -1,0 +1,20 @@
+research/erdos1052/PrimeMultiplicity.lean
+  s_8aca0ae42e2619::t_49aa3453fc53d2 1-237,239-300,302-375,377-446,448-538
+  s_8aca0ae42e2619::t_44845932de141f 238,301,376,447
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3c114632be0fa856f9589c0b6bcfeba3dc4b36db",
+  "prompts": {},
+  "sessions": {
+    "s_8aca0ae42e2619": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a225b0-43ec-7aa0-8ba4-d5ac25c36940",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Anurag Bhatnagar <1063059+anuragbhatnagar@users.noreply.github.com>"
+    }
+  }
+}

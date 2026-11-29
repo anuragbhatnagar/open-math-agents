@@ -1,0 +1,19 @@
+research/erdos396/PrimePowerWindow.lean
+  s_4e1c33a22a0390::t_bbaab0771bc076 188-425
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0eb836beb0a691b02cdf07bd4d7961a82fdd62d5",
+  "prompts": {},
+  "sessions": {
+    "s_4e1c33a22a0390": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a225d8-5d81-7cc1-a617-68af1d90940d",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Anurag Bhatnagar <1063059+anuragbhatnagar@users.noreply.github.com>"
+    }
+  }
+}
