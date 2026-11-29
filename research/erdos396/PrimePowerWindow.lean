@@ -185,3 +185,241 @@ theorem simultaneous_prime_powers (S : Finset ℕ) (e i : ℕ → ℕ)
     (Nat.centralBinom_ne_zero n)).mpr (hpaid.ge.trans low)⟩
 
 end PrimePowerWindow
+
+namespace PrimePowerWindow
+
+private def ones (n : ℕ) := ((2:ℕ).digits n).sum
+
+private theorem ones_bit (b n : ℕ) (hb : b<2) :
+    ones (b+2*n) = b+ones n := digits_adjoin 2 b n Nat.prime_two hb
+
+private theorem binary_valuation (n : ℕ) : n.centralBinom.factorization 2 = ones n := by
+  have h := digit_identity 2 n Nat.prime_two
+  have d := ones_bit 0 n (by decide)
+  simp only [zero_add,ones] at d
+  simp only [Nat.reduceSub,one_mul,d] at h
+  change _ = ((2:ℕ).digits n).sum
+  omega
+
+private theorem ones_size (n : ℕ) : 2^ones n ≤ n+1 := by
+  induction n using Nat.strong_induction_on with
+  | h n ih =>
+    by_cases zero : n=0
+    · simp [zero,ones]
+    have smaller : 2 ^ ones (n/2) ≤ n/2+1 := ih (n/2) (by omega)
+    have bit : n%2<2 := Nat.mod_lt _ (by decide)
+    have hd := ones_bit (n%2) (n/2) bit
+    rw [Nat.mod_add_div] at hd
+    rcases (show n%2=0 ∨ n%2=1 by omega) with a|a
+    · rw [hd,a,zero_add]; omega
+    · rw [hd,a,pow_add]; simp only [pow_one]; omega
+
+private theorem ones_mersenne (e : ℕ) : ones (2^e-1) = e := by
+  induction e with
+  | zero => simp [ones]
+  | succ e ih =>
+    have pos : 0<(2:ℕ)^e := by positivity
+    rw [pow_succ,show 2^e*2-1=1+2*(2^e-1) by omega,ones_bit 1 _ (by decide),ih]
+    omega
+
+private theorem ones_split (e i q : ℕ) (hi : i<2^e) :
+    ones (i+2^e*q) = ones i + ones q := by
+  induction e generalizing i with
+  | zero =>
+    have z : i=0 := by simpa using hi
+    simp [z,ones]
+  | succ e ih =>
+    rw [pow_succ'] at hi ⊢
+    have sm : i/2 < 2^e := by omega
+    have bit := Nat.mod_lt i (by decide : 0<2)
+    have dig := ones_bit (i%2) (i/2) bit
+    rw [Nat.mod_add_div] at dig
+    have expand : i+(2*2^e)*q = i%2+2*(i/2+2^e*q) := by
+      rw [Nat.mul_add,← Nat.add_assoc,Nat.mod_add_div,Nat.mul_assoc]
+    rw [expand,ones_bit _ _ bit,ih _ sm,dig,Nat.add_assoc]
+
+/-- For any low block i < 2^e, the first larger n for which 2^e divides
+n-i and 2^s divides the central binomial coefficient. The minimal positive high
+block is all ones, except when the low block already supplies the requested carries. -/
+theorem first_binary_with_demand (e i s : ℕ) (hi : i<2^e) :
+    let h := s - ((2:ℕ).digits i).sum
+    let q := max 1 (2^h-1)
+    IsLeast {n : ℕ | i<n ∧ 2^e ∣ n-i ∧ 2^s ∣ n.centralBinom} (i+2^e*q) := by
+  let h := s-ones i
+  let q := max 1 (2^h-1)
+  change IsLeast _ (i+2^e*q)
+  have qp : 0<q := by dsimp [q]; omega
+  have expPos : 0<(2:ℕ)^e := by positivity
+  have enough : h ≤ ones q := by
+    by_cases hz : h=0
+    · omega
+    have ge : 2≤(2:ℕ)^h := by
+      simpa using (Nat.pow_le_pow_right (by decide : 0<2) (show 1≤h by omega))
+    rw [show q=2^h-1 by dsimp [q]; omega,ones_mersenne]
+  have add : s ≤ ones i + ones q := by dsimp [h] at enough; omega
+  constructor
+  · refine ⟨by have := Nat.mul_pos expPos qp; omega,by simp,?_⟩
+    apply (Nat.prime_two.pow_dvd_iff_le_factorization (Nat.centralBinom_ne_zero _)).mpr
+    rwa [binary_valuation,ones_split e i q hi]
+  · intro m hm
+    obtain ⟨lt,div,paid⟩ := hm
+    obtain ⟨u,hu⟩ := div
+    have eq : m=i+2^e*u := by omega
+    have val := (Nat.prime_two.pow_dvd_iff_le_factorization (Nat.centralBinom_ne_zero _)).mp paid
+    rw [eq,binary_valuation,ones_split e i u hi] at val
+    have minOnes : h≤ones u := by dsimp [h]; omega
+    have bound := (Nat.pow_le_pow_right (by decide : 0<2) minOnes).trans (ones_size u)
+    have up : 0<u := by
+      by_contra! a
+      obtain rfl : u=0 := by omega
+      simp at hu
+      omega
+    have qu : q≤u := by dsimp [q]; omega
+    exact eq ▸ Nat.add_le_add_left (Nat.mul_le_mul_left _ qu) _
+end PrimePowerWindow
+
+namespace PrimePowerWindow
+private theorem block_digits (p e i q : ℕ) (hp : p.Prime) (hi : i<p^e) :
+    (p.digits (i+p^e*q)).sum = (p.digits i).sum + (p.digits q).sum := by
+  by_cases z : q=0
+  · simp [z]
+  have len := (Nat.digits_length_le_iff hp.one_lt i).mpr hi
+  have join := Nat.digits_append_zeroes_append_digits (b:=p) (n:=i)
+    (k:=e-(p.digits i).length) hp.one_lt (Nat.pos_of_ne_zero z)
+  rw [Nat.add_sub_of_le len] at join
+  rw [← join]
+  simp
+
+private theorem digit_increment (p n : ℕ) (hp : p.Prime) :
+    (p-1)*(n+1).factorization p + (p.digits (n+1)).sum = (p.digits n).sum+1 := by
+  have fac (m : ℕ) : (p-1)*m.factorial.factorization p + (p.digits m).sum = m := by
+    rw [Nat.sub_one_mul_factorization_factorial hp,Nat.sub_add_cancel (Nat.digit_sum_le _ _)]
+  have base := fac n
+  have next := fac (n+1)
+  rw [Nat.factorial_succ,Nat.factorization_mul (Nat.succ_ne_zero _) (Nat.factorial_ne_zero _),
+    Finsupp.add_apply,Nat.mul_add] at next
+  simp only [Nat.succ_eq_add_one] at next
+  omega
+
+/-- Splitting n above its lowest e base-p digits. If doubling the low block
+overflows, the incoming carry contributes the valuation of 2q+1 upstairs. -/
+theorem block_valuation (p e i q : ℕ) (hp : p.Prime) (hi : i<p^e) :
+    (i+p^e*q).centralBinom.factorization p =
+      i.centralBinom.factorization p + q.centralBinom.factorization p +
+      (if 2*i<p^e then 0 else (2*q+1).factorization p) := by
+  have w := digit_identity p (i+p^e*q) hp
+  have u := digit_identity p i hp
+  have v := digit_identity p q hp
+  rw [block_digits p e i q hp hi] at w
+  by_cases lo : 2*i<p^e
+  · rw [if_pos lo,add_zero]
+    rw [show 2*(i+p^e*q) = 2*i+p^e*(2*q) by ring,block_digits p e _ _ hp lo] at w
+    apply Nat.eq_of_mul_eq_mul_left (show 0<p-1 by have := hp.two_le; omega)
+    rw [Nat.mul_add]; omega
+  · rw [if_neg lo]
+    let r := 2*i-p^e
+    have re : 2*i=r+p^e := by dsimp [r]; omega
+    have rl : r<p^e := by dsimp [r]; omega
+    have digone := block_digits p e r 1 hp rl
+    have one : p.digits 1 = [1] := Nat.digits_of_lt p 1 (by decide) hp.one_lt
+    simp only [Nat.mul_one,one,List.sum_cons,List.sum_nil,add_zero] at digone
+    rw [re,digone] at u
+    have eq : 2*(i+p^e*q)=r+p^e*(2*q+1) := by
+      calc
+        2*(i+p^e*q) = 2*i+p^e*(2*q) := by ring
+        _ = r+p^e*(2*q+1) := by rw [re]; ring
+    rw [eq,block_digits p e _ _ hp rl] at w
+    have inc := digit_increment p (2*q) hp
+    apply Nat.eq_of_mul_eq_mul_left (show 0<p-1 by have := hp.two_le; omega)
+    simp only [Nat.mul_add]; omega
+
+private theorem overflow_bound (p q : ℕ) (hp : p.Prime) (hq : 0<q) :
+    p^(q.centralBinom.factorization p+(2*q+1).factorization p) ≤ 2*q+1 := by
+  by_cases dm : p ∣ 2*q+1
+  · have unit : ¬ p ∣ q+1 := by
+      intro d
+      have d2 : p ∣ 2*(q+1) := dvd_mul_of_dvd_right d _
+      have sub := Nat.dvd_sub d2 dm
+      rw [show 2*(q+1)-(2*q+1)=1 by omega] at sub
+      exact hp.not_dvd_one sub
+    have id := Nat.add_one_mul_choose_eq (2*q) q
+    rw [← Nat.centralBinom_eq_two_mul_choose] at id
+    have fact := congrArg (fun x : ℕ => x.factorization p) id
+    simp only [Nat.factorization_mul (by omega : 2*q+1≠0) (Nat.centralBinom_ne_zero _),
+      Nat.factorization_mul (Nat.choose_pos (by omega : q+1≤2*q+1)).ne' (Nat.succ_ne_zero q),
+      Finsupp.add_apply,Nat.factorization_eq_zero_of_not_dvd unit,add_zero] at fact
+    rw [Nat.add_comm, fact]
+    exact Nat.pow_factorization_choose_le (by omega)
+  · rw [Nat.factorization_eq_zero_of_not_dvd dm,add_zero,Nat.centralBinom_eq_two_mul_choose]
+    exact (Nat.pow_factorization_choose_le (by omega : 0<2*q)).trans (by omega)
+
+private theorem upper_seed (p h : ℕ) (hp : p.Prime) (odd : p≠2) (hh : 0<h) :
+    (((p^h+1)/2).centralBinom).factorization p=h := by
+  obtain ⟨n,_,eq,_,nv,_⟩ := first_paid_prime_power p h 0 hp odd hh (by simpa using hp.pos)
+  simp only [Nat.sub_zero] at eq
+  obtain ⟨r,hr⟩ := (hp.odd_of_ne_two odd).pow (n:=h)
+  have even : p^h+1=2*(r+1) := by omega
+  have nq : n=0+p^h*(r+1) := by rw [even] at eq; nlinarith
+  rw [nq,strip_power p 0 h _ hp (by simpa using hp.pos) hh] at nv
+  rwa [even, Nat.mul_div_cancel_left _ (by decide : 0<2)]
+
+/-- Fix a low block i and prescribe any valuation s, independently of the
+block length e. This gives the least n>i in the residue class getting s
+copies of the odd prime in the central binomial coefficient. -/
+theorem first_odd_with_demand (p e i s : ℕ) (hp : p.Prime) (odd : p≠2) (hi : i<p^e) :
+    let h := s-i.centralBinom.factorization p
+    let q := max 1 ((p^h + (if 2*i<p^e then 1 else 0))/2)
+    IsLeast {n : ℕ | i<n ∧ p^e ∣ n-i ∧ p^s ∣ n.centralBinom} (i+p^e*q) := by
+  let h := s-i.centralBinom.factorization p
+  let c := if 2*i<p^e then 1 else 0
+  let q := max 1 ((p^h+c)/2)
+  change IsLeast _ (i+p^e*q)
+  have qp : 0<q := by dsimp [q]; omega
+  have pp : 0<p^e := pow_pos hp.pos _
+  obtain ⟨r,hr⟩ := (hp.odd_of_ne_two odd).pow (n:=h)
+  have target : s≤(i+p^e*q).centralBinom.factorization p := by
+    rw [block_valuation _ _ _ _ hp hi]
+    by_cases hz : h=0
+    · dsimp [h] at hz; omega
+    have hh : 0<h := Nat.pos_of_ne_zero hz
+    have big : p≤p^h := by simpa using (Nat.pow_le_pow_right hp.pos hh : p^1≤p^h)
+    have p3 : 3≤p := by have := hp.two_le; omega
+    by_cases low : 2*i<p^e
+    · have ec : c=1 := if_pos low
+      have val := upper_seed p h hp odd hh
+      have eq : q=(p^h+1)/2 := by dsimp [q]; rw [ec]; omega
+      rw [if_pos low,add_zero, eq,val]
+      dsimp [h]; omega
+    · have ec : c=0 := if_neg low
+      have eq : 2*q+1=p^h := by dsimp [q]; rw [ec]; omega
+      rw [if_neg low,eq,Nat.factorization_pow_self hp]
+      dsimp [h]; omega
+  constructor
+  · exact ⟨by have := Nat.mul_pos pp qp; omega,by simp,
+       (hp.pow_dvd_iff_le_factorization (Nat.centralBinom_ne_zero _)).mpr target⟩
+  · intro m hm
+    obtain ⟨lt,div,paid⟩ := hm
+    obtain ⟨u,hu⟩ := div
+    have eq : m=i+p^e*u := by omega
+    have up : 0<u := by
+      by_contra! z
+      obtain rfl : u=0 := by omega
+      simp at hu
+      omega
+    have val := (hp.pow_dvd_iff_le_factorization (Nat.centralBinom_ne_zero _)).mp paid
+    rw [eq,block_valuation _ _ _ _ hp hi] at val
+    have bound : (p^h+c)/2≤u := by
+      by_cases low : 2*i<p^e
+      · rw [if_pos low,add_zero] at val
+        have v : h≤u.centralBinom.factorization p := by dsimp [h]; omega
+        have b := Nat.pow_le_pow_right hp.pos v
+        rw [Nat.centralBinom_eq_two_mul_choose] at b
+        have upper := b.trans (Nat.pow_factorization_choose_le (by omega : 0<2*u))
+        rw [show c=1 from if_pos low]; omega
+      · rw [if_neg low] at val
+        have v : h≤u.centralBinom.factorization p+(2*u+1).factorization p := by dsimp [h]; omega
+        have upper := (Nat.pow_le_pow_right hp.pos v).trans (overflow_bound p u hp up)
+        rw [show c=0 from if_neg low]; omega
+    have qu : q≤u := by dsimp [q]; omega
+    exact eq ▸ Nat.add_le_add_left (Nat.mul_le_mul_left _ qu) _
+end PrimePowerWindow
