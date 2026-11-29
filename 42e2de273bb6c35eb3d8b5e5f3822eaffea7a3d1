@@ -1,0 +1,19 @@
+proofs/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H2.R1.H3.R1.H2.R1.H3.R1.H3.R1.H1.lean
+  s_1bfb41239bab35::t_4d9adbe0af6783 1-77
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "42e2de273bb6c35eb3d8b5e5f3822eaffea7a3d1",
+  "prompts": {},
+  "sessions": {
+    "s_1bfb41239bab35": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22608-b7b1-7b12-975e-7c31a2ed44b1",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Anurag Bhatnagar <anuragb@zillowgroup.com>"
+    }
+  }
+}
