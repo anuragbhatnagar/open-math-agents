@@ -423,3 +423,89 @@ theorem first_odd_with_demand (p e i s : ℕ) (hp : p.Prime) (odd : p≠2) (hi :
     have qu : q≤u := by dsimp [q]; omega
     exact eq ▸ Nat.add_le_add_left (Nat.mul_le_mul_left _ qu) _
 end PrimePowerWindow
+
+namespace PrimePowerWindow
+open Finset
+
+
+private theorem exact_shift_from_residue {p e i n : ℕ} (hp : p.Prime) (hi : i<n)
+    (h : i+p^e ≡ n [MOD p^(e+1)]) : (n-i).factorization p=e := by
+  have initial : i ≡ i+p^e [MOD p^e] :=
+    (Nat.modEq_iff_dvd' (Nat.le_add_right ..)).mpr (by simp)
+  have pay : p^e ∣ n-i := (initial.trans (h.of_dvd (pow_dvd_pow p (Nat.le_succ e)))).dvd'
+  have nz := Nat.sub_ne_zero_of_lt hi
+  apply le_antisymm _ ((hp.pow_dvd_iff_le_factorization nz).mp pay)
+  apply Nat.le_of_lt_succ
+  by_contra! higher
+  have extra := (hp.pow_dvd_iff_le_factorization nz).mpr higher
+  have bad := (((Nat.modEq_iff_dvd' hi.le).mpr extra).trans h.symm).dvd'
+  rw [Nat.add_sub_cancel_left] at bad
+  exact (Nat.pow_lt_pow_right hp.one_lt (Nat.lt_succ_self e)).not_ge
+    (Nat.le_of_dvd (pow_pos hp.pos _) bad)
+
+private theorem high_block_supplies {p d a s : ℕ} (hp : p.Prime) (hl : a<p^d) :
+    s≤(a+p^d*(p^s-1)).centralBinom.factorization p := by
+  have dvd := Nat.succ_dvd_centralBinom (p^s-1)
+  rw [Nat.sub_add_cancel (pow_pos hp.pos _)] at dvd
+  have paid := (hp.pow_dvd_iff_le_factorization (Nat.centralBinom_ne_zero _)).mp dvd
+  rw [block_valuation _ _ _ _ hp hl]
+  omega
+
+/-- A finite set of distinct primes may be given arbitrary shifts, arbitrary
+exact valuations of the shifted integers, and independent lower bounds for
+the binomial valuations. A whole positive arithmetic progression realizes
+them simultaneously. -/
+theorem prescribed_window_progression (S : Finset ℕ) (i e s : ℕ → ℕ)
+    (prime : ∀ p ∈ S, p.Prime) :
+    ∃ a M : ℕ, 0<M ∧ ∀ t : ℕ, ∀ p ∈ S,
+      i p<a+M*t ∧ (a+M*t-i p).factorization p=e p ∧
+      p^(s p) ∣ (a+M*t).centralBinom := by
+  classical
+  let low := fun p => i p+p^(e p)
+  let d := fun p => max (e p+1) (Nat.log p (low p)+1)
+  let u := fun p => p^(s p)-1
+  let w := fun p => low p+p^(d p)*u p
+  let r := fun p => max (d p) (Nat.log p (w p+w p)+1)
+  let F := fun p => p^(r p)
+  let M := ∏ p ∈ S, F p
+  have nz (p) (hp : p∈S) : F p≠0 := pow_ne_zero _ (prime p hp).ne_zero
+  have pos : 0<M := Finset.prod_pos (fun p hp => Nat.pos_of_ne_zero (nz p hp))
+  have cop : Set.Pairwise (S:Set ℕ) (fun p q => (F p).Coprime (F q)) :=
+    fun p hp q hq ne => Nat.coprime_pow_primes _ _ (prime p hp) (prime q hq) ne
+  let crt := Nat.chineseRemainderOfFinset w F S nz cop
+  refine ⟨crt.val+M,M,pos,?_⟩
+  intro t p hp
+  let n := crt.val+M+M*t
+  change i p<n ∧ (n-i p).factorization p=e p ∧ p^(s p) ∣ n.centralBinom
+  have pr := prime p hp
+  have fd : F p ∣ M := dvd_prod_of_mem F hp
+  have fM := Nat.le_of_dvd pos fd
+  have nzr : n ≡ w p [MOD F p] := by
+    have base : M ≡ 0 [MOD F p] := Nat.modEq_zero_iff_dvd.mpr fd
+    have mul : M*t ≡ 0 [MOD F p] := Nat.modEq_zero_iff_dvd.mpr (dvd_mul_of_dvd_left fd t)
+    simpa [n] using ((crt.property p hp).add base).add mul
+  have ld : low p<p^(d p) := (Nat.lt_pow_succ_log_self pr.one_lt (low p)).trans_le
+    (Nat.pow_le_pow_right pr.pos (le_max_right ..))
+  have dr : d p≤r p := le_max_left ..
+  have dp : p^(d p)≤F p := Nat.pow_le_pow_right pr.pos dr
+  have small : i p<n := by
+    have ll : i p≤low p := Nat.le_add_right ..
+    exact ll.trans_lt (ld.trans_le (dp.trans (fM.trans (by
+      dsimp only [n]; exact (Nat.le_add_left M crt.val).trans (Nat.le_add_right _ _)))))
+  have ws : w p ≡ low p [MOD p^(d p)] := by
+    have z : p^(d p)*u p ≡ 0 [MOD p^(d p)] :=
+      Nat.modEq_zero_iff_dvd.mpr (dvd_mul_right _ _)
+    have paired := (Nat.ModEq.refl (low p)).add z
+    rw [Nat.add_zero] at paired
+    exact paired
+  have ex : e p+1≤d p := le_max_left ..
+  have sameLow : low p ≡ n [MOD p^(e p+1)] :=
+    ((nzr.of_dvd (pow_dvd_pow p dr)).trans ws).symm.of_dvd (pow_dvd_pow _ ex)
+  refine ⟨small,exact_shift_from_residue pr small sameLow,?_⟩
+  have seed : s p ≤ (w p).centralBinom.factorization p := high_block_supplies pr ld
+  have bound : w p+w p < p^(r p+1) :=
+    (Nat.lt_pow_succ_log_self pr.one_lt _).trans_le
+      (Nat.pow_le_pow_right pr.pos ((le_max_right ..).trans (Nat.le_succ (r p))))
+  exact (pr.pow_dvd_iff_le_factorization (Nat.centralBinom_ne_zero _)).mpr
+    (seed.trans (transport_small_carries p (r p) (w p) n pr nzr.symm bound))
+end PrimePowerWindow
