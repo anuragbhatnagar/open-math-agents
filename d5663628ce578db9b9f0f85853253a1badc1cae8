@@ -1,0 +1,24 @@
+research/erdos1052/Fixed257Seven.lean
+  s_8aca0ae42e2619::t_874dd5fa15a613 109-110,114-206,234
+  s_8aca0ae42e2619::t_e6a7914df236e1 1,9-19,22-27,30-55,57-103,219
+  s_8aca0ae42e2619::t_e942b9dd3055b2 20-21,28-29,56,104-108,113,231
+  s_8aca0ae42e2619::t_1eb5fd46b969f8 2-8,211-212,233,235,268-331
+  s_8aca0ae42e2619::t_a4aabcf9e3578f 111-112
+  s_8aca0ae42e2619::t_d15925032832ea 207-210,213-218,220-230,232,236-267,332-339
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d5663628ce578db9b9f0f85853253a1badc1cae8",
+  "prompts": {},
+  "sessions": {
+    "s_8aca0ae42e2619": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a225b0-43ec-7aa0-8ba4-d5ac25c36940",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Anurag Bhatnagar <1063059+anuragbhatnagar@users.noreply.github.com>"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+research/erdos-7/TwoResidueLift.lean
+  s_fdce7f54cec035::t_fa68e47809cfe8 1-203
+research/erdos-7/handoff.txt
+  s_fdce7f54cec035::t_891cfd195ab81c 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d623374e61d13ef4d988bd206d67bba3ae53403f",
+  "prompts": {},
+  "sessions": {
+    "s_fdce7f54cec035": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22615-9c63-73d2-8cf0-33ea5f632202",
+        "model": "unknown"
+      },
+      "human_author": "Anurag Bhatnagar <1063059+anuragbhatnagar@users.noreply.github.com>"
+    }
+  }
+}

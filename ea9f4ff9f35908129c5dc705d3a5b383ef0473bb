@@ -1,0 +1,19 @@
+research/erdos101/BoundedCubicPencils.lean
+  s_4e1c33a22a0390::t_83ad5ee96757a1 1-497
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ea9f4ff9f35908129c5dc705d3a5b383ef0473bb",
+  "prompts": {},
+  "sessions": {
+    "s_4e1c33a22a0390": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a225d8-5d81-7cc1-a617-68af1d90940d",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Anurag Bhatnagar <1063059+anuragbhatnagar@users.noreply.github.com>"
+    }
+  }
+}
