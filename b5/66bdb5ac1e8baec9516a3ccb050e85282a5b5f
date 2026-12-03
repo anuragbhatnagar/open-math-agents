@@ -1,0 +1,19 @@
+proofs/oeis-a000215.R2.H4.R1.H3.R1.H2.lean
+  s_050d3a233502de::t_23c713e1ff24aa 1-491
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b566bdb5ac1e8baec9516a3ccb050e85282a5b5f",
+  "prompts": {},
+  "sessions": {
+    "s_050d3a233502de": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a23968-d2bf-7570-94da-78450faa8327",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Anurag Bhatnagar <anuragb@zillowgroup.com>"
+    }
+  }
+}
